@@ -1,1 +1,1 @@
-
+le lien pour le partager et commentaire:https://app.quant-ux.com/#/share.html?h=a2aa10aJ7pbNDeDwHeDSHbVDddo1yJljjrIbFCsP02yli7b26ozeRXN6EIxa
