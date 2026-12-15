@@ -1,1 +1,307 @@
+Dans ce fichier  , on a tout le code js utiisé pour faire fonctionner le site en quatre partie:
+main.js qui s'occupe de l'interaction des pages suivantes:Connexion,Inscription,Accueil et choix de sport
+football.js,basket.js et tennis.js se composent des pages suivantes: Format,Date,durée et heure,payement et Recu
+
+la liste des variables utilisés:nom_prenom, email, telephone, motDePasse,choix_sport, date, duree, debut_match, prix_total, mode_paiement
+
+Main.js:
+function estVide(val) {
+    return val === null || val === undefined || val === false || String(val).trim() === "" || String(val).trim().toLowerCase() === "null";
+}
+
+function afficherErreurNavigation(msg) {
+    if (typeof data !== "undefined") {
+        data.erreur_connexion = msg;
+    }
+    if (typeof document !== "undefined") {
+        let alerte = document.getElementById("alerte_navigation");
+        if (!alerte) {
+            alerte = document.createElement("div");
+            alerte.id = "alerte_navigation";
+            alerte.style.cssText = "background:#FEE2E2;color:#B91C1C;border-left:4px solid #DC2626;padding:10px 14px;margin:8px 16px;border-radius:6px;font-size:13px;font-weight:600;";
+            const nav = document.querySelector("nav, header, .navbar, .header");
+            if (nav && nav.parentNode) {
+                nav.parentNode.insertBefore(alerte, nav.nextSibling);
+            } else if (document.body) {
+                document.body.insertBefore(alerte, document.body.firstChild);
+            }
+        }
+        alerte.textContent = msg;
+        alerte.style.display = "block";
+    }
+}
+
+function masquerErreurNavigation() {
+    if (typeof data !== "undefined") {
+        data.erreur_connexion = "";
+    }
+    if (typeof document !== "undefined") {
+        const alerte = document.getElementById("alerte_navigation");
+        if (alerte) alerte.style.display = "none";
+    }
+}
+
+function connecter() {
+    if (estVide(data.email) || !String(data.email).trim().toLowerCase().endsWith("@gmail.com")) {
+        afficherErreurNavigation("Erreur : l'adresse email doit obligatoirement se terminer par @gmail.com.");
+        return false;
+    }
+    if (estVide(data.motDePasse) || String(data.motDePasse).trim().length < 6) {
+        afficherErreurNavigation("Erreur : veuillez saisir un mot de passe valide.");
+        return false;
+    }
+    masquerErreurNavigation();
+    return "Accueil";
+}
+
+function inscrire() {
+    if (estVide(data.nom_prenom) || estVide(data.email) || estVide(data.telephone) || estVide(data.motDePasse)) {
+        afficherErreurNavigation("Erreur : tous les champs sont obligatoires.");
+        return false;
+    }
+    if (!String(data.email).trim().toLowerCase().endsWith("@gmail.com")) {
+        afficherErreurNavigation("Erreur : l'adresse email doit obligatoirement se terminer par @gmail.com.");
+        return false;
+    }
+    if (String(data.motDePasse).length < 6 || !/[A-Z]/.test(data.motDePasse) || !/[0-9]/.test(data.motDePasse)) {
+        afficherErreurNavigation("Erreur : mot de passe invalide (6 caractères min, 1 majuscule, 1 chiffre).");
+        return false;
+    }
+    masquerErreurNavigation();
+    return "Accueil";
+}
+
+function validerSport() {
+    if (estVide(data.choix_sport)) {
+        alert("Choix obligatoire : veuillez sélectionner un sport avant de continuer.");
+        return false;
+    }
+    const sport = String(data.choix_sport).toLowerCase().trim();
+    if (sport === "football") return "Choix du sport 1";
+    if (sport === "basket" || sport === "basket-ball") return "Choix du sport 2";
+    if (sport === "tennis") return "Choix du sport (Tennis)";
+    alert("Choix obligatoire : veuillez sélectionner un sport valide.");
+    return false;
+}
+
+function calculerPrix() {
+    if (estVide(data.duree)) return null;
+    const d = String(data.duree).toLowerCase().replace(/\s+/g, "");
+    if (d === "1h" || d === "1:00" || d === "60") {
+        data.prix_total = "120";
+    } else if (d === "1h30" || d === "1:30" || d === "90") {
+        data.prix_total = "160";
+    } else if (d === "2h" || d === "2:00" || d === "120") {
+        data.prix_total = "200";
+    } else {
+        return null;
+    }
+    return data.prix_total;
+}
+
+function enregistrerMatch(sport, format) {
+    const match = {
+        choix_sport: sport,
+        format: format,
+        date: data.date,
+        duree: data.duree,
+        debut_match: data.debut_match,
+        prix_total: data.prix_total,
+        mode_paiement: data.mode_paiement
+    };
+    let liste = [];
+    try {
+        liste = JSON.parse(localStorage.getItem("mes_matchs") || "[]");
+    } catch (e) {}
+    liste.unshift(match);
+    try {
+        localStorage.setItem("mes_matchs", JSON.stringify(liste));
+    } catch (e) {}
+}
+
+Football.js:
+function validerFormatFoot() {
+    if (estVide(data.format_foot)) {
+        alert("Choix obligatoire : veuillez choisir un format de terrain Football avant de continuer.");
+        return false;
+    }
+    data.choix_sport = "Football";
+    return "Date";
+}
+
+function validerDateFoot() {
+    if (estVide(data.format_foot)) {
+        alert("Étape bloquée : veuillez d'abord choisir le format Football.");
+        return "Format Football";
+    }
+    if (estVide(data.date)) {
+        alert("Choix obligatoire : veuillez sélectionner une date avant de continuer.");
+        return false;
+    }
+    const aujourdhui = new Date().toISOString().split("T")[0];
+    if (String(data.date).includes("-") && data.date < aujourdhui) {
+        alert("Date invalide : veuillez choisir une date valide.");
+        return false;
+    }
+    return "Durée & Heure 1";
+}
+
+function validerHeureFoot() {
+    if (estVide(data.date)) {
+        alert("Étape bloquée : veuillez d'abord choisir une date.");
+        return "Date";
+    }
+    if (estVide(data.duree)) {
+        alert("Choix obligatoire : veuillez sélectionner une durée (1h, 1h30 ou 2h).");
+        return false;
+    }
+    if (estVide(data.debut_match)) {
+        alert("Choix obligatoire : veuillez sélectionner l'heure de début du match.");
+        return false;
+    }
+    if (estVide(calculerPrix())) {
+        alert("Choix obligatoire : durée invalide.");
+        return false;
+    }
+    return "Paiement";
+}
+
+function payerFoot() {
+    if (estVide(data.duree) || estVide(data.debut_match)) {
+        alert("Étape bloquée : veuillez d'abord choisir la durée et l'heure.");
+        return "Durée & Heure 1";
+    }
+    if (estVide(data.mode_paiement)) {
+        alert("Choix obligatoire : veuillez choisir un moyen de paiement.");
+        return false;
+    }
+    calculerPrix();
+    enregistrerMatch("Football", data.format_foot);
+    return "Confirmation & Ticket QR";
+}
+
+Basket.js:
+
+function validerFormatBasket() {
+    if (estVide(data.format_basket)) {
+        alert("Choix obligatoire : veuillez choisir un format Basket-ball avant de continuer.");
+        return false;
+    }
+    data.choix_sport = "Basket-ball";
+    return "Date 1";
+}
+
+function validerDateBasket() {
+    if (estVide(data.format_basket)) {
+        alert("Étape bloquée : veuillez d'abord choisir le format Basket-ball.");
+        return "Format Basket-ball";
+    }
+    if (estVide(data.date)) {
+        alert("Choix obligatoire : veuillez sélectionner une date avant de continuer.");
+        return false;
+    }
+    const aujourdhui = new Date().toISOString().split("T")[0];
+    if (String(data.date).includes("-") && data.date < aujourdhui) {
+        alert("Date invalide : veuillez choisir une date valide.");
+        return false;
+    }
+    return "Durée & Heure";
+}
+
+function validerHeureBasket() {
+    if (estVide(data.date)) {
+        alert("Étape bloquée : veuillez d'abord choisir une date.");
+        return "Date 1";
+    }
+    if (estVide(data.duree)) {
+        alert("Choix obligatoire : veuillez sélectionner une durée (1h, 1h30 ou 2h).");
+        return false;
+    }
+    if (estVide(data.debut_match)) {
+        alert("Choix obligatoire : veuillez sélectionner l'heure de début du match.");
+        return false;
+    }
+    if (estVide(calculerPrix())) {
+        alert("Choix obligatoire : durée invalide.");
+        return false;
+    }
+    return "Paiement 2";
+}
+
+function payerBasket() {
+    if (estVide(data.duree) || estVide(data.debut_match)) {
+        alert("Étape bloquée : veuillez d'abord choisir la durée et l'heure.");
+        return "Durée & Heure";
+    }
+    if (estVide(data.mode_paiement)) {
+        alert("Choix obligatoire : veuillez choisir un moyen de paiement.");
+        return false;
+    }
+    calculerPrix();
+    enregistrerMatch("Basket-ball", data.format_basket);
+    return "Confirmation & Ticket QR 1";
+}
+
+Tennis.js:
+
+function validerFormatTennis() {
+    if (estVide(data.format_tennis)) {
+        alert("Choix obligatoire : veuillez choisir un format Tennis avant de continuer.");
+        return false;
+    }
+    data.choix_sport = "Tennis";
+    return "Date 2";
+}
+
+function validerDateTennis() {
+    if (estVide(data.format_tennis)) {
+        alert("Étape bloquée : veuillez d'abord choisir le format Tennis.");
+        return "Format tennis";
+    }
+    if (estVide(data.date)) {
+        alert("Choix obligatoire : veuillez sélectionner une date avant de continuer.");
+        return false;
+    }
+    const aujourdhui = new Date().toISOString().split("T")[0];
+    if (String(data.date).includes("-") && data.date < aujourdhui) {
+        alert("Date invalide : veuillez choisir une date valide.");
+        return false;
+    }
+    return "Durée & Heure 2";
+}
+
+function validerHeureTennis() {
+    if (estVide(data.date)) {
+        alert("Étape bloquée : veuillez d'abord choisir une date.");
+        return "Date 2";
+    }
+    if (estVide(data.duree)) {
+        alert("Choix obligatoire : veuillez sélectionner une durée (1h, 1h30 ou 2h).");
+        return false;
+    }
+    if (estVide(data.debut_match)) {
+        alert("Choix obligatoire : veuillez sélectionner l'heure de début du match.");
+        return false;
+    }
+    if (estVide(calculerPrix())) {
+        alert("Choix obligatoire : durée invalide.");
+        return false;
+    }
+    return "Paiement 1";
+}
+
+function payerTennis() {
+    if (estVide(data.duree) || estVide(data.debut_match)) {
+        alert("Étape bloquée : veuillez d'abord choisir la durée et l'heure.");
+        return "Durée & Heure 2";
+    }
+    if (estVide(data.mode_paiement)) {
+        alert("Choix obligatoire : veuillez choisir un moyen de paiement.");
+        return false;
+    }
+    calculerPrix();
+    enregistrerMatch("Tennis", data.format_tennis);
+    return "Confirmation & Ticket QR 2";
+}
+
 
